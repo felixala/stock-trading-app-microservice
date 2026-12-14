@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+
+
+        # routes
+        - id: user-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/users/register, /api/v1/users/login
+
+        # USER-SERVICE
+        - id: user-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/v1/users/**
+          filter:
+            - name: JwtAuthFilter
+
+        # MARKET-DATA-SERVICE
+        - id: market-data-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/v1/market/**
+          filter:
+            - name: JwtAuthFilter
+
+        # WEBSOCKET
+        - id: maket-websocket
+          uri: ws://localhost:8082
+          predicates:
+            - Path=/ws/**
+
+        # ORDER-SERVICE
+        - id: order-service
+          uri: http://localhost:8083
+          predicates:
+            - Path=/api/v1/orders/**
+          filter:
+            - name: JwtAuthFilter
+
+        # PORTFOLIO-SERVICE
+        - id: portfolio-service
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/v1/portfolio/**
+          filter:
+            - name: JwtAuthFilter
+
+server:
+  port: 8080
+
+jwt:
+  secret: 6xBPNEN9Y5w8vwy8jAeWjLXyV+CDfyYqj2A0000MRcg=
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
